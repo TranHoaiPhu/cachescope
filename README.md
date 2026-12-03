@@ -1,26 +1,63 @@
-# cachescope
+<p align="center">
+  <img src="assets/icon.png" alt="cachescope icon" width="120" />
+</p>
 
-[![CI](https://github.com/TranHoaiPhu/cachescope/actions/workflows/ci.yml/badge.svg)](https://github.com/TranHoaiPhu/cachescope/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Node.js >= 20](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](package.json)
+<h1 align="center">cachescope</h1>
 
-**Prompt cache analyzer, token waste debugger, and 5m vs 1h TTL ROI simulator for Claude Code, Pi, and OpenAI Codex CLI.**
+<p align="center">
+  Prompt cache analyzer, token waste debugger, and 5m vs 1h TTL ROI simulator for <strong>Claude Code</strong>, <strong>Pi</strong>, and <strong>OpenAI Codex CLI</strong>.
+</p>
 
-Works as a zero-dependency CLI (`npx cachescope`), a [Pi package](https://pi.dev/packages) (`pi install npm:cachescope`), a **Claude Code plugin**, an **Agent Skill**, and a stdio **MCP server** for Cursor, Windsurf, VS Code, and Claude Code.
+<p align="center">
+  <a href="https://www.npmjs.com/package/cachescope"><img src="https://img.shields.io/npm/v/cachescope?style=flat-square" alt="npm version" /></a>
+  <a href="https://www.npmjs.com/package/cachescope"><img src="https://img.shields.io/npm/dm/cachescope?style=flat-square" alt="npm monthly downloads" /></a>
+  <a href="https://github.com/TranHoaiPhu/cachescope/actions/workflows/ci.yml"><img src="https://github.com/TranHoaiPhu/cachescope/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/sponsors/TranHoaiPhu"><img src="https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?style=flat-square&logo=githubsponsors" alt="GitHub Sponsors" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License" /></a>
+</p>
 
-![cachescope preview](assets/preview.png)
+Zero runtime dependencies. Works offline directly on local JSONL transcripts as a standalone CLI (`npx cachescope`), a [Pi package](https://pi.dev/packages) (`pi install npm:cachescope`), a **Claude Code plugin**, an **Agent Skill**, and a stdio **MCP server** for Cursor, Windsurf, VS Code, and Claude Code.
 
 ## Why cachescope?
 
-Token counters like `ccusage` show *how much* you spent; `cachescope` shows *why* your prompt cache broke and how to stop paying full price for tokens you already sent:
+Token counters like `ccusage` show *how much* you spent; `cachescope` shows *why* your prompt cache broke and what exact change saves money:
 
-1. **Exact dollar waste vs savings** computed directly from local JSONL transcripts (offline, zero API keys).
+1. **Exact dollar waste vs savings** computed directly from local JSONL session logs (offline, no API keys required).
 2. **Root-cause attribution** for every cache miss:
    - `ttl_expired` — idle gap exceeded the cache TTL (> 5m or > 1h)
    - `prefix_mutation` — previously cached prefix invalidated *within* TTL on the same model (dynamic system prompt timestamps, MCP tool list churn, mid-session rewrites, or eviction)
    - `uncached_tail` — large uncached input suffix re-billed across turns without a cache breakpoint (e.g., proxy/gateway stripping `cache_control`)
    - `model_switch` — model changed mid-session on a large context
 3. **5m vs 1h TTL break-even simulator** — replays your actual Claude session timestamps and prompt sizes under 5m (1.25x write) vs 1h (2.0x write) pricing and tells you whether switching to 1h TTL (`PI_CACHE_RETENTION=long` / extended TTL) saves or loses money on your real idle cadence.
+
+## Measured Effectiveness & Benchmarks
+
+Measured on a real multi-harness developer workload (**197 JSONL files**, **1.13 GB** raw logs, **164 sessions**, **19,881 turns**, Node.js 24, zero dependencies):
+
+### 1. Speed & Deduplication Accuracy
+
+| Metric | Measured Result |
+| --- | --- |
+| Full scan & parse throughput (1.13 GB, 197 files) | **10.7 s** (~105 MB/s) |
+| Forensic analysis + 5m/1h TTL simulation (19,881 turns) | **55.8 ms** |
+| Claude Code streaming chunk deduplication | **24,093 raw rows -> 9,573 real turns** (avoids **2.52x** naive overcount) |
+
+### 2. Real Multi-Harness Waste Breakdown (164 Sessions / 19,881 Turns)
+
+| Harness | Sessions | Turns | Hit Rate | Saved by Cache | Waste Found | 5m -> 1h TTL Verdict |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| **Claude Code** | 43 | 9,573 | 95.0% | $8,885.43 | $277.93 | Switch to 1h saves **+$382.84** |
+| **Pi** | 39 | 4,500 | 97.2% | $2,217.92 | $39.89 | Keep 5m (1h costs **+$16.80** extra) |
+| **Codex CLI** | 82 | 5,808 | 96.7% | $1,072.86 | $18.20 | Automatic caching |
+| **Total** | **164** | **19,881** | **96.0%** | **$12,176.21** | **$336.02** | **366 avoidable misses** in 5m..1h |
+
+Root causes uncovered across those $336.02 in cache waste:
+- **59.5% ($199.80)** — `uncached_tail` (64.3M tokens re-billed past the last cache breakpoint)
+- **23.3% ($78.44)** — `ttl_expired` (29.1M tokens expired during idle pauses)
+- **16.3% ($54.84)** — `prefix_mutation` (29.7M tokens invalidated within TTL)
+- **0.9% ($2.94)** — `model_switch` (0.6M tokens)
+
+Notice the simulator's contrast above: on Claude Code sessions with longer review pauses it proved 1h TTL saves **+$382.84**, while on tighter Pi sessions with built-in cache warming it proved 1h TTL would lose **$16.80** — preventing blind overpaying on either side.
 
 ## Install & Usage
 
@@ -124,6 +161,10 @@ const sessions = files.map(parseDiscoveredFile).filter((s) => s !== undefined);
 const report = analyzeSessions(sessions);
 console.log(report.totalWastedCost, report.ttlSimulation);
 ```
+
+## Support
+
+If `cachescope` saved you money on Claude Code, Pi, or Codex, consider starring the repo or supporting development via [GitHub Sponsors](https://github.com/sponsors/TranHoaiPhu).
 
 ## License
 

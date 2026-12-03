@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="cachescope icon">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b101b"/>
+      <stop offset="100%" stop-color="#131c2e"/>
+    </linearGradient>
+    <linearGradient id="lens" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#bg)" stroke="#243147" stroke-width="4"/>
+  <!-- Stacked prompt cache prefix layers -->
+  <rect x="44" y="58" width="136" height="26" rx="8" fill="#34d399"/>
+  <rect x="44" y="96" width="114" height="26" rx="8" fill="#10b981" opacity="0.82"/>
+  <rect x="44" y="134" width="84" height="26" rx="8" fill="#334155"/>
+  <rect x="44" y="172" width="58" height="26" rx="8" fill="#f97316"/>
+  <!-- Scope lens + crosshair inspecting cache boundary -->
+  <circle cx="164" cy="156" r="42" fill="#0d1117" fill-opacity="0.88" stroke="url(#lens)" stroke-width="8"/>
+  <circle cx="164" cy="156" r="10" fill="#38bdf8"/>
+  <line x1="164" y1="122" x2="164" y2="136" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+  <line x1="164" y1="176" x2="164" y2="190" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+  <line x1="130" y1="156" x2="144" y2="156" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+  <line x1="184" y1="156" x2="198" y2="156" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+  <line x1="195" y1="187" x2="216" y2="208" stroke="url(#lens)" stroke-width="10" stroke-linecap="round"/>
+</svg>

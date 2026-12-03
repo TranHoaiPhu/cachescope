@@ -15,7 +15,7 @@
     }
   },
   "pi": {
-    "image": "https://raw.githubusercontent.com/TranHoaiPhu/cachescope/main/assets/preview.png",
+    "image": "https://raw.githubusercontent.com/TranHoaiPhu/cachescope/main/assets/icon.png",
     "extensions": [
       "./dist/pi-extension.js"
     ],
@@ -71,6 +71,10 @@
     "url": "https://github.com/TranHoaiPhu/cachescope/issues"
   },
   "homepage": "https://github.com/TranHoaiPhu/cachescope#readme",
+  "funding": {
+    "type": "github",
+    "url": "https://github.com/sponsors/TranHoaiPhu"
+  },
   "engines": {
     "node": ">=20.0.0"
   },
