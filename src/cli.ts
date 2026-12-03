@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { analyzeSessions, DEFAULT_NOISE_FLOOR_TOKENS, LONG_TTL_MS, SHORT_TTL_MS } from "./analyzer.ts";
 import { formatReport } from "./format.ts";
+import { startMcpServer } from "./mcp-server.ts";
 import { discoverSessionFiles, parseDiscoveredFile } from "./parsers/discover.ts";
 import type { ParsedSession, SessionSource } from "./types.ts";
 
@@ -13,6 +14,7 @@ export interface CliArgs {
   ttlMs: number;
   noiseFloor: number;
   json: boolean;
+  mcp: boolean;
   noColor: boolean;
   maxWaste?: number;
   help: boolean;
@@ -23,29 +25,31 @@ const VERSION = "0.1.0";
 
 const HELP_TEXT = `cachescope v${VERSION}
 Prompt cache forensics, waste attribution, and 5m vs 1h TTL break-even analysis
-for Claude Code and Pi coding-agent sessions.
+for Claude Code, Pi, and OpenAI Codex CLI sessions.
 
 Usage:
   cachescope [paths...] [options]
 
 Options:
-  --source <claude-code|pi|all>  Session source to scan (default: all)
-  --since <duration|date>        Only scan files modified since (e.g. 24h, 7d, 30d, 2026-11-01)
-  --project <substring>          Filter sessions by project name
-  --top <n>                      Number of top projects/misses to display (default: 5)
-  --ttl <5m|1h>                  Default assumed cache TTL (default: 5m)
-  --noise-floor <tokens>         Ignore misses <= tokens (default: ${DEFAULT_NOISE_FLOOR_TOKENS})
-  --max-waste <usd>              Exit with code 2 if total cache waste exceeds USD
-  --json                         Emit full report as JSON
-  --no-color                     Disable ANSI colors
-  -v, --version                  Print version
-  -h, --help                     Show this help
+  --source <claude-code|pi|codex|all>  Session source to scan (default: all)
+  --since <duration|date>              Only scan files modified since (e.g. 24h, 7d, 30d, 2026-11-01)
+  --project <substring>                Filter sessions by project name
+  --top <n>                            Number of top projects/misses to display (default: 5)
+  --ttl <5m|1h>                        Default assumed cache TTL (default: 5m)
+  --noise-floor <tokens>               Ignore misses <= tokens (default: ${DEFAULT_NOISE_FLOOR_TOKENS})
+  --max-waste <usd>                    Exit with code 2 if total cache waste exceeds USD
+  --json                               Emit full report as JSON
+  --mcp                                Run as a stdio MCP server
+  --no-color                           Disable ANSI colors
+  -v, --version                        Print version
+  -h, --help                           Show this help
 
 Examples:
   npx cachescope
   npx cachescope --source claude-code --since 7d
+  npx cachescope --source codex --since 30d
   npx cachescope --source pi --json
-  npx cachescope ./session.jsonl --max-waste 1.00
+  npx cachescope --mcp
 `;
 
 export function parseSince(value: string, nowMs = Date.now()): number {
@@ -78,6 +82,7 @@ export function parseCliArgs(argv: readonly string[], nowMs = Date.now()): CliAr
     ttlMs: SHORT_TTL_MS,
     noiseFloor: DEFAULT_NOISE_FLOOR_TOKENS,
     json: false,
+    mcp: false,
     noColor: false,
     help: false,
     version: false,
@@ -91,11 +96,13 @@ export function parseCliArgs(argv: readonly string[], nowMs = Date.now()): CliAr
       args.version = true;
     } else if (token === "--json") {
       args.json = true;
+    } else if (token === "--mcp") {
+      args.mcp = true;
     } else if (token === "--no-color") {
       args.noColor = true;
     } else if (token === "--source") {
       const val = argv[++i];
-      if (val !== "claude-code" && val !== "pi" && val !== "all") {
+      if (val !== "claude-code" && val !== "pi" && val !== "codex" && val !== "all") {
         throw new Error(`Invalid --source value: ${val ?? ""}`);
       }
       args.source = val;
@@ -160,6 +167,10 @@ export function runCli(
   }
   if (args.version) {
     io.stdout(VERSION);
+    return 0;
+  }
+  if (args.mcp) {
+    startMcpServer();
     return 0;
   }
 

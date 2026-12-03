@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin.json",
+  "name": "cachescope",
+  "version": "0.1.0",
+  "description": "Audit prompt cache waste, diagnose cache misses, and simulate 5m vs 1h TTL ROI across Claude Code, Pi, and Codex CLI sessions",
+  "author": {
+    "name": "TranHoaiPhu",
+    "email": "piotran06@gmail.com"
+  },
+  "homepage": "https://github.com/TranHoaiPhu/cachescope",
+  "repository": "https://github.com/TranHoaiPhu/cachescope",
+  "license": "MIT",
+  "keywords": [
+    "prompt-caching",
+    "token-savings",
+    "claude-code",
+    "cost-optimization",
+    "mcp-server"
+  ]
+}

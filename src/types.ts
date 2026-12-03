@@ -1,4 +1,4 @@
-export type SessionSource = "claude-code" | "pi";
+export type SessionSource = "claude-code" | "pi" | "codex";
 
 export type CacheMissCause =
   | "ttl_expired"

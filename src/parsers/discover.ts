@@ -3,6 +3,7 @@ import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import type { ParsedSession, SessionSource } from "../types.ts";
 import { parseClaudeSessionFile } from "./claude.ts";
+import { parseCodexSessionFile } from "./codex.ts";
 import { parsePiSessionFile } from "./pi.ts";
 
 export interface DiscoveredFile {
@@ -46,11 +47,14 @@ function collectJsonlFiles(dir: string, source: SessionSource, sinceMs: number |
   }
 }
 
-/** Detect whether a standalone JSONL file belongs to Pi or Claude Code. */
+/** Detect whether a standalone JSONL file belongs to Pi, Codex CLI, or Claude Code. */
 export function detectSourceFromPath(filePath: string): SessionSource {
   const normalized = filePath.replace(/\\/g, "/").toLowerCase();
   if (normalized.includes("/.pi/") || normalized.includes("/pi-agent/")) {
     return "pi";
+  }
+  if (normalized.includes("/.codex/") || normalized.includes("/rollout-")) {
+    return "codex";
   }
   return "claude-code";
 }
@@ -89,6 +93,12 @@ export function discoverSessionFiles(options: DiscoverOptions = {}): DiscoveredF
         : join(home, ".pi", "agent", "sessions");
       collectJsonlFiles(piDir, "pi", sinceMs, files);
     }
+    if (sourceFilter === "all" || sourceFilter === "codex") {
+      const codexDir = process.env.CODEX_HOME
+        ? join(process.env.CODEX_HOME, "sessions")
+        : join(home, ".codex", "sessions");
+      collectJsonlFiles(codexDir, "codex", sinceMs, files);
+    }
   }
 
   files.sort((a, b) => b.mtimeMs - a.mtimeMs);
@@ -97,11 +107,10 @@ export function discoverSessionFiles(options: DiscoverOptions = {}): DiscoveredF
 
 export function parseDiscoveredFile(file: DiscoveredFile): ParsedSession | undefined {
   if (file.source === "pi") {
-    const parsed = parsePiSessionFile(file.filePath);
-    if (parsed) return parsed;
-    return parseClaudeSessionFile(file.filePath);
+    return parsePiSessionFile(file.filePath) ?? parseClaudeSessionFile(file.filePath) ?? parseCodexSessionFile(file.filePath);
   }
-  const parsed = parseClaudeSessionFile(file.filePath);
-  if (parsed) return parsed;
-  return parsePiSessionFile(file.filePath);
+  if (file.source === "codex") {
+    return parseCodexSessionFile(file.filePath) ?? parseClaudeSessionFile(file.filePath) ?? parsePiSessionFile(file.filePath);
+  }
+  return parseClaudeSessionFile(file.filePath) ?? parsePiSessionFile(file.filePath) ?? parseCodexSessionFile(file.filePath);
 }

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "cachescope",
+  "version": "0.1.0",
+  "description": "Prompt cache forensics and token-cost optimization tools for Claude Code, Pi, and Codex",
+  "owner": {
+    "name": "TranHoaiPhu",
+    "email": "piotran06@gmail.com"
+  },
+  "plugins": [
+    {
+      "name": "cachescope",
+      "description": "Prompt cache forensics, root-cause waste attribution, and 5m vs 1h TTL break-even simulator",
+      "author": {
+        "name": "TranHoaiPhu"
+      },
+      "category": "productivity",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/TranHoaiPhu/cachescope.git",
+        "path": ".",
+        "ref": "main"
+      }
+    }
+  ]
+}

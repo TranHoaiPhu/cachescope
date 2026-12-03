@@ -1,74 +1,109 @@
 # cachescope
 
-Prompt cache forensics, waste attribution, and 5m vs 1h TTL break-even analysis for **Claude Code** and **Pi** sessions.
+[![CI](https://github.com/TranHoaiPhu/cachescope/actions/workflows/ci.yml/badge.svg)](https://github.com/TranHoaiPhu/cachescope/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Node.js >= 20](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](package.json)
 
-Zero runtime dependencies. Works offline directly on local JSONL session logs (`~/.claude/projects/` and `~/.pi/agent/sessions/`), and doubles as an installable [Pi package](https://pi.dev/packages).
+**Prompt cache analyzer, token waste debugger, and 5m vs 1h TTL ROI simulator for Claude Code, Pi, and OpenAI Codex CLI.**
 
-## Why
+Works as a zero-dependency CLI (`npx cachescope`), a [Pi package](https://pi.dev/packages) (`pi install npm:cachescope`), a **Claude Code plugin**, an **Agent Skill**, and a stdio **MCP server** for Cursor, Windsurf, VS Code, and Claude Code.
 
-Aggregate token counters tell you *how much* you spent, not *why* your prompt cache broke. `cachescope` inspects every turn in your session transcripts and answers three concrete questions:
+![cachescope preview](assets/preview.png)
 
-1. **How much money was wasted on cache misses** (re-billed at full input / `cache_write` price instead of `cache_read`), vs how much caching saved you.
-2. **Why each miss happened:**
+## Why cachescope?
+
+Token counters like `ccusage` show *how much* you spent; `cachescope` shows *why* your prompt cache broke and how to stop paying full price for tokens you already sent:
+
+1. **Exact dollar waste vs savings** computed directly from local JSONL transcripts (offline, zero API keys).
+2. **Root-cause attribution** for every cache miss:
    - `ttl_expired` — idle gap exceeded the cache TTL (> 5m or > 1h)
-   - `prefix_mutation` — previously cached prefix invalidated *within* TTL on the same model (dynamic system prompt, tool schema churn, mid-session edits, or eviction)
-   - `uncached_tail` — large uncached input suffix from the previous turn re-billed without a cache breakpoint (e.g., proxy stripping `cache_control` or unplaced message breakpoint)
-   - `model_switch` — model changed mid-session
-3. **Whether switching to 1-hour cache TTL saves money on your real usage:** replays your actual session timestamps and prompt sizes under 5m (1.25x write) vs 1h (2.0x write) pricing and gives a dollar verdict.
+   - `prefix_mutation` — previously cached prefix invalidated *within* TTL on the same model (dynamic system prompt timestamps, MCP tool list churn, mid-session rewrites, or eviction)
+   - `uncached_tail` — large uncached input suffix re-billed across turns without a cache breakpoint (e.g., proxy/gateway stripping `cache_control`)
+   - `model_switch` — model changed mid-session on a large context
+3. **5m vs 1h TTL break-even simulator** — replays your actual Claude session timestamps and prompt sizes under 5m (1.25x write) vs 1h (2.0x write) pricing and tells you whether switching to 1h TTL (`PI_CACHE_RETENTION=long` / extended TTL) saves or loses money on your real idle cadence.
 
-## Quick start
+## Install & Usage
 
-Run with `npx` (Node.js >= 20):
+### 1. Standalone CLI (Claude Code + Pi + Codex CLI)
 
 ```bash
 npx cachescope
 ```
 
-Filter by tool, time window, or project:
+Filter by harness, time range, project, or enforce a CI waste gate:
 
 ```bash
 npx cachescope --source claude-code --since 7d
 npx cachescope --source pi --project my-app
+npx cachescope --source codex --since 30d
 npx cachescope ./path/to/session.jsonl --json
 npx cachescope --since 24h --max-waste 2.00   # exits with code 2 if waste > $2.00
 ```
 
-## Install as a Pi package
+### 2. Pi Coding Agent (`pi-package`)
 
 ```bash
 pi install npm:cachescope
 ```
 
-Inside Pi, `cachescope` adds:
-- A live footer indicator (`cache 94.2% | waste $0.18 | ttl 3m 45s`) so you can see cache health and remaining TTL before it expires.
-- `/cache-audit` to audit the active session branch, or `/cache-audit all` to scan all local Pi and Claude Code transcripts.
+Bundled resources auto-discovered by Pi:
+- **Live footer indicator:** `cache 95.7% | waste $0.42 | ttl 3m 48s` showing session hit rate, dollar waste, and countdown before TTL expiry.
+- **`/cache-audit` command:** inspect the active session branch, or run `/cache-audit all`, `/cache-audit pi`, `/cache-audit claude-code`, or `/cache-audit codex`.
+- **`/cache-fix` prompt template** and **`cachescope` skill** for diagnosing and fixing waste directly inside Pi.
 
-## Example output
+### 3. Claude Code Plugin
 
-```text
-cachescope — Prompt Cache Audit
-Sessions: 42 (scanned 48 files) | Turns: 618
-
-Cache hit rate: 88.4%  (41.20M read / 46.60M prompt)
-Saved by cache: $118.40  |  Cache waste: $14.82 (29 misses, 3.85M tokens re-billed)
-
-Waste by Cause
-  TTL expired (>5m idle)            19 misses    2.65M tok   68.8%     $10.21
-  Prefix mutation (within TTL)       7 misses   840.0k tok   21.8%      $3.19
-  Model switch                       3 misses   360.0k tok    9.4%      $1.42
-
-5m vs 1h TTL Simulation (Claude models)
-  Simulated 5m TTL prompt spend : $34.90
-  Simulated 1h TTL prompt spend : $28.15
-  Misses in 5m..1h idle window  : 17 (2.31M tokens)
-  Recommendation                : Switch to 1h TTL saves ~$6.75 on this workload
+```bash
+/plugin marketplace add TranHoaiPhu/cachescope
+/plugin install cachescope@cachescope
 ```
 
-## CLI options
+Installs the `cachescope` skill and registers the `cachescope` MCP server automatically via `.mcp.json`.
+
+### 4. MCP Server (Claude Code, Cursor, Windsurf, VS Code, Codex, Cline)
+
+Run directly over stdio with zero dependencies:
+
+```bash
+npx -y cachescope --mcp
+```
+
+Add to your MCP client config (`mcp.json` / `.mcp.json` / `claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "cachescope": {
+      "command": "npx",
+      "args": ["-y", "cachescope", "--mcp"]
+    }
+  }
+}
+```
+
+Exposed MCP tools:
+- `audit_prompt_cache` — full cache audit, root-cause breakdown, 5m vs 1h TTL ROI, and concrete recommendations.
+- `diagnose_cache_misses` — worst individual cache misses with idle durations and remediation advice.
+
+### 5. Agent Skill (`skills.sh` / Codex / Cursor / Claude Code)
+
+```bash
+npx skills add TranHoaiPhu/cachescope
+```
+
+## Supported Session Logs
+
+| Harness | Auto-discovered location | Accurate handling |
+| --- | --- | --- |
+| **Claude Code** | `~/.claude/projects/**/*.jsonl` (`$CLAUDE_CONFIG_DIR`) | Deduplicates streaming chunks by `message.id`, separates `isSidechain` subagents, tracks `compact_boundary` resets and 1h `ephemeral_1h_input_tokens` |
+| **Pi** | `~/.pi/agent/sessions/**/*.jsonl` (`$PI_CODING_AGENT_DIR`) | Walks active leaf branch via `id` / `parentId`, handles `compaction` / `branch_summary` resets, tracks `cache_warm` refreshes and `responseModel` |
+| **OpenAI Codex CLI** | `~/.codex/sessions/**/*.jsonl` (`$CODEX_HOME`) | Deduplicates `token_count` snapshots by cumulative totals, subtracts `cached_input_tokens` from `input_tokens`, tracks `turn_context` models and compaction resets |
+
+## CLI Options
 
 | Flag | Description |
 | --- | --- |
-| `--source <claude-code\|pi\|all>` | Limit scan to Claude Code, Pi, or both (default: `all`) |
+| `--source <claude-code\|pi\|codex\|all>` | Limit scan to one harness or all (default: `all`) |
 | `--since <duration\|date>` | Filter files by mtime (`30m`, `24h`, `7d`, `4w`, or ISO date) |
 | `--project <substring>` | Match project name substring |
 | `--top <n>` | Rows shown for top projects and largest misses (default: `5`) |
@@ -76,13 +111,8 @@ Waste by Cause
 | `--noise-floor <tokens>` | Ignore misses at or below this size (default: `1024`) |
 | `--max-waste <usd>` | Exit with code `2` when total waste exceeds `<usd>` |
 | `--json` | Emit full machine-readable JSON report |
+| `--mcp` | Run as a JSON-RPC 2.0 stdio MCP server |
 | `--no-color` | Disable ANSI formatting |
-
-## How accounting stays accurate
-
-- **Claude Code streaming deduplication:** Claude Code appends multiple JSONL records per `message.id` as blocks stream; `cachescope` keeps the final usage record per `(stream, message.id)` and separates sidechain subagents from the main thread.
-- **Pi session trees:** Pi logs sessions as an append-only tree (`id` -> `parentId`); `cachescope` walks the active leaf branch, honors `compaction` / `branch_summary` resets, and counts `cache_warm` entries as TTL refreshes.
-- **Honest 1h TTL simulation:** Only idle misses in the `(5m, 1h]` window are credited to 1h TTL; in-TTL prefix mutations are penalized equally under both tiers.
 
 ## Programmatic API
 

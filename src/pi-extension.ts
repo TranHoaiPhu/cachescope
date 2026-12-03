@@ -189,10 +189,10 @@ export default function cachescopeExtension(pi: PiExtensionAPI): void {
   });
 
   pi.registerCommand("cache-audit", {
-    description: "Audit prompt cache hits, waste causes, and 5m vs 1h TTL ROI (pass 'all' to scan all local sessions)",
+    description: "Audit prompt cache hits, waste causes, and 5m vs 1h TTL ROI (args: all | pi | claude-code | codex)",
     handler: async (args, ctx) => {
       const trimmed = args.trim().toLowerCase();
-      if (trimmed === "all" || trimmed === "pi" || trimmed === "claude-code") {
+      if (trimmed === "all" || trimmed === "pi" || trimmed === "claude-code" || trimmed === "codex") {
         const source = trimmed === "all" ? "all" : trimmed;
         const files = discoverSessionFiles({ source });
         const sessions: ParsedSession[] = [];
