@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "cachescope",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Prompt cache forensics and token-cost optimization tools for Claude Code, Pi, and Codex",
   "owner": {
     "name": "TranHoaiPhu",

@@ -21,7 +21,7 @@ export interface CliArgs {
   version: boolean;
 }
 
-const VERSION = "0.1.0";
+const VERSION = "0.2.0";
 
 const HELP_TEXT = `cachescope v${VERSION}
 Prompt cache forensics, waste attribution, and 5m vs 1h TTL break-even analysis

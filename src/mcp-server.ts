@@ -23,7 +23,7 @@ interface McpToolCallArgs {
 }
 
 const PROTOCOL_VERSION = "2024-11-05";
-const SERVER_INFO = { name: "cachescope", version: "0.1.0" };
+const SERVER_INFO = { name: "cachescope", version: "0.2.0" };
 
 const TOOLS = [
   {

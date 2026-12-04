@@ -1,7 +1,7 @@
 {
   "name": "cachescope",
   "mcpName": "io.github.TranHoaiPhu/cachescope",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Prompt cache analyzer, token waste debugger, and 5m vs 1h TTL ROI simulator for Claude Code, Pi, and OpenAI Codex CLI — CLI, Pi package, Claude Code plugin, and MCP server",
   "type": "module",
   "main": "./dist/index.js",

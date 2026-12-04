@@ -3,7 +3,7 @@
   "name": "io.github.TranHoaiPhu/cachescope",
   "title": "cachescope",
   "description": "Prompt cache analyzer, token waste debugger, and 5m vs 1h TTL ROI simulator for Claude Code, Pi, and Codex CLI sessions.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "repository": {
     "url": "https://github.com/TranHoaiPhu/cachescope",
     "source": "github"
@@ -12,7 +12,7 @@
     {
       "registryType": "npm",
       "identifier": "cachescope",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "runtimeHint": "npx",
       "packageArguments": [
         {
