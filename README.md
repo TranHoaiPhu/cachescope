@@ -30,6 +30,36 @@ Token counters like `ccusage` show *how much* you spent; `cachescope` shows *why
    - `model_switch` — model changed mid-session on a large context
 3. **5m vs 1h TTL break-even simulator** — replays your actual Claude session timestamps and prompt sizes under 5m (1.25x write) vs 1h (2.0x write) pricing and tells you whether switching to 1h TTL (`PI_CACHE_RETENTION=long` / extended TTL) saves or loses money on your real idle cadence.
 
+## How it works
+
+```mermaid
+flowchart LR
+  subgraph Logs["Local Transcripts (Offline)"]
+    CC["Claude Code (~/.claude/projects)"]
+    PI["Pi Agent (~/.pi/agent/sessions)"]
+    CX["Codex CLI (~/.codex/sessions)"]
+  end
+
+  subgraph Core["cachescope (Zero Deps)"]
+    P["Parsers (Chunk Dedup + Tree Walk)"]
+    E["Forensic Engine (4 Causes + 5m vs 1h Sim)"]
+  end
+
+  subgraph Interfaces["Harnesses & Outputs"]
+    CLI["CLI / JSON / CI Gate (npx cachescope)"]
+    EXT["Pi Package (Footer TTL + /cache-audit)"]
+    MCP["MCP Server + Skill (Claude Code / Cursor / Codex)"]
+  end
+
+  CC --> P
+  PI --> P
+  CX --> P
+  P --> E
+  E --> CLI
+  E --> EXT
+  E --> MCP
+```
+
 ## Measured Effectiveness & Benchmarks
 
 Measured on a real multi-harness developer workload (**197 JSONL files**, **1.13 GB** raw logs, **164 sessions**, **19,881 turns**, Node.js 24, zero dependencies):
