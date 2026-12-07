@@ -12,6 +12,7 @@
   <a href="https://www.npmjs.com/package/cachescope"><img src="https://img.shields.io/npm/v/cachescope?style=flat-square" alt="npm version" /></a>
   <a href="https://www.npmjs.com/package/cachescope"><img src="https://img.shields.io/npm/dm/cachescope?style=flat-square" alt="npm monthly downloads" /></a>
   <a href="https://github.com/TranHoaiPhu/cachescope/actions/workflows/ci.yml"><img src="https://github.com/TranHoaiPhu/cachescope/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/TranHoaiPhu/cachescope"><img src="https://img.shields.io/github/stars/TranHoaiPhu/cachescope?style=social" alt="Star cachescope on GitHub" /></a>
   <a href="https://github.com/sponsors/TranHoaiPhu"><img src="https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?style=flat-square&logo=githubsponsors" alt="GitHub Sponsors" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License" /></a>
 </p>
@@ -194,7 +195,12 @@ console.log(report.totalWastedCost, report.ttlSimulation);
 
 ## Support
 
-If `cachescope` saved you money on Claude Code, Pi, or Codex, consider starring the repo or supporting development via [GitHub Sponsors](https://github.com/sponsors/TranHoaiPhu).
+If `cachescope` saved you money on Claude Code, Pi, or Codex, consider giving it a star on [GitHub](https://github.com/TranHoaiPhu/cachescope) so other developers can discover it, or supporting development via [GitHub Sponsors](https://github.com/sponsors/TranHoaiPhu).
+
+<p>
+  <a href="https://github.com/TranHoaiPhu/cachescope"><img src="https://img.shields.io/badge/Star_on_GitHub-TranHoaiPhu%2Fcachescope-181717?style=for-the-badge&logo=github&logoColor=white" alt="Star cachescope on GitHub" /></a>
+  <a href="https://github.com/sponsors/TranHoaiPhu"><img src="https://img.shields.io/badge/Sponsor-GitHub_Sponsors-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor on GitHub" /></a>
+</p>
 
 ## License
 
