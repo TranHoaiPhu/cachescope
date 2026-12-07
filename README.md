@@ -12,6 +12,7 @@
   <a href="https://www.npmjs.com/package/cachescope"><img src="https://img.shields.io/npm/v/cachescope?style=flat-square" alt="npm version" /></a>
   <a href="https://www.npmjs.com/package/cachescope"><img src="https://img.shields.io/npm/dm/cachescope?style=flat-square" alt="npm monthly downloads" /></a>
   <a href="https://github.com/TranHoaiPhu/cachescope/actions/workflows/ci.yml"><img src="https://github.com/TranHoaiPhu/cachescope/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://glama.ai/mcp/servers/@TranHoaiPhu/cachescope"><img src="https://glama.ai/mcp/servers/@TranHoaiPhu/cachescope/badge" alt="cachescope MCP server on Glama" /></a>
   <a href="https://github.com/TranHoaiPhu/cachescope"><img src="https://img.shields.io/github/stars/TranHoaiPhu/cachescope?style=social" alt="Star cachescope on GitHub" /></a>
   <a href="https://github.com/sponsors/TranHoaiPhu"><img src="https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?style=flat-square&logo=githubsponsors" alt="GitHub Sponsors" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License" /></a>
@@ -173,6 +174,8 @@ Add to your MCP client config (`mcp.json` / `.mcp.json` / `claude_desktop_config
 Exposed MCP tools (read-only, local-only):
 - `audit_prompt_cache` — full cache audit, root-cause breakdown, 5m vs 1h TTL ROI, and concrete recommendations.
 - `diagnose_cache_misses` — worst individual cache misses with idle durations and remediation advice.
+
+You can also browse tool schemas, check quality scores, or inspect the server on [Glama (`@TranHoaiPhu/cachescope`)](https://glama.ai/mcp/servers/@TranHoaiPhu/cachescope).
 
 ### 7. Agent Skill (`skills.sh` / Codex / Cursor / Claude Code / OpenCode / Copilot)
 
