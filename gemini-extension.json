@@ -1,0 +1,15 @@
+{
+  "name": "cachescope",
+  "version": "0.2.0",
+  "description": "Audit prompt cache hit rate, diagnose token waste by root cause, and simulate 5m vs 1h TTL ROI across Claude Code, Pi, and Codex CLI sessions.",
+  "contextFileName": "GEMINI.md",
+  "author": {
+    "name": "TranHoaiPhu"
+  },
+  "mcpServers": {
+    "cachescope": {
+      "command": "npx",
+      "args": ["-y", "cachescope", "--mcp"]
+    }
+  }
+}

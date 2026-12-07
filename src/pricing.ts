@@ -32,9 +32,10 @@ function flatCachePricing(
 
 const PRICING_RULES: readonly PricingRule[] = [
   // Anthropic Claude families (ordered specific -> general)
-  { match: /claude-opus-4(?:[.-][5678])?/i, pricing: anthropicPricing(5, 25) },
+  { match: /claude-opus-4(?:[.-][01])(?:[^0-9]|$)/i, pricing: anthropicPricing(15, 75) },
+  { match: /claude-opus-4(?:[.-][5-9])/i, pricing: anthropicPricing(5, 25) },
   { match: /claude-opus-5/i, pricing: anthropicPricing(5, 25) },
-  { match: /claude-opus-4(?:[.-][01])?/i, pricing: anthropicPricing(15, 75) },
+  { match: /claude-opus-4(?=$|-\d{8}|[^0-9.-])/i, pricing: anthropicPricing(15, 75) },
   { match: /claude-3-opus/i, pricing: anthropicPricing(15, 75) },
   { match: /claude-fable/i, pricing: anthropicPricing(8, 40) },
   { match: /claude-sonnet/i, pricing: anthropicPricing(3, 15) },

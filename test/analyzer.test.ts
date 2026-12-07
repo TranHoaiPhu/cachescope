@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { analyzeSessions } from "../src/analyzer.ts";
+import { getModelPricing } from "../src/pricing.ts";
 import type { ParsedSession } from "../src/types.ts";
 
 function makeSession(turns: ParsedSession["turns"], id = "s1"): ParsedSession {
@@ -182,5 +183,13 @@ describe("analyzeSessions", () => {
     assert.equal(report.causes.prefix_mutation.count, 0);
     assert.equal(report.causes.uncached_tail.count, 1);
     assert.equal(report.causes.uncached_tail.tokens, 40_000);
+  });
+
+  it("prices Opus 4.0/4.1 variants separately from Opus 4.5+", () => {
+    assert.equal(getModelPricing("claude-opus-4-1-20250805")?.input, 15);
+    assert.equal(getModelPricing("claude-opus-4-1-thinking")?.input, 15);
+    assert.equal(getModelPricing("claude-opus-4-20250514")?.input, 15);
+    assert.equal(getModelPricing("claude-opus-4-6")?.input, 5);
+    assert.equal(getModelPricing("claude-opus-4-7")?.input, 5);
   });
 });

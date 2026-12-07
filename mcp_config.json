@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "cachescope": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "cachescope",
+        "--mcp"
+      ]
+    }
+  }
+}

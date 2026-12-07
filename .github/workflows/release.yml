@@ -39,4 +39,31 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run check
       - run: npm test
-      - run: npm publish --provenance --access public
+
+      - name: Publish package to npm if version not yet published
+        run: |
+          PKG_VERSION="$(node -p "require('./package.json').version")"
+          if npm view "cachescope@${PKG_VERSION}" version >/dev/null 2>&1; then
+            echo "cachescope@${PKG_VERSION} is already published on npm; skipping npm publish."
+          else
+            npm publish --provenance --access public
+          fi
+
+  publish-mcp-registry:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install mcp-publisher
+        run: |
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
+          chmod +x ./mcp-publisher
+
+      - name: Authenticate with GitHub OIDC and publish to Official MCP Registry
+        run: |
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish

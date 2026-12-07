@@ -1,0 +1,29 @@
+{
+  "name": "cachescope",
+  "displayName": "cachescope",
+  "description": "Audit prompt cache hit rate, diagnose token waste by root cause, and simulate 5m vs 1h TTL ROI across Claude Code, Pi, and Codex CLI sessions.",
+  "version": "0.2.0",
+  "author": {
+    "name": "TranHoaiPhu",
+    "url": "https://github.com/TranHoaiPhu"
+  },
+  "homepage": "https://github.com/TranHoaiPhu/cachescope",
+  "repository": "https://github.com/TranHoaiPhu/cachescope",
+  "license": "MIT",
+  "logo": "assets/icon.png",
+  "keywords": [
+    "prompt-caching",
+    "prompt-cache",
+    "token-savings",
+    "claude-code",
+    "codex",
+    "pi-package",
+    "mcp-server",
+    "llm-cost",
+    "cache-audit"
+  ],
+  "skills": "./skills/",
+  "rules": "./rules/",
+  "commands": "./commands/",
+  "mcpServers": "./mcp.json"
+}

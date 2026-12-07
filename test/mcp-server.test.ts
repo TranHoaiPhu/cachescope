@@ -7,17 +7,34 @@ import { handleMcpRequest } from "../src/mcp-server.ts";
 
 describe("MCP stdio server protocol", () => {
   it("handles initialize, tools/list, and tools/call for audit_prompt_cache and diagnose_cache_misses", () => {
-    const init = handleMcpRequest({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} });
+    const init = handleMcpRequest({
+      jsonrpc: "2.0",
+      id: 1,
+      method: "initialize",
+      params: { protocolVersion: "2025-06-18" },
+    });
     assert.ok(init);
+    assert.equal((init.result as { protocolVersion: string }).protocolVersion, "2025-06-18");
     assert.equal((init.result as { serverInfo: { name: string } }).serverInfo.name, "cachescope");
+
+    const initLegacy = handleMcpRequest({
+      jsonrpc: "2.0",
+      id: 10,
+      method: "initialize",
+      params: { protocolVersion: "2024-11-05" },
+    });
+    assert.equal((initLegacy?.result as { protocolVersion: string }).protocolVersion, "2024-11-05");
 
     const list = handleMcpRequest({ jsonrpc: "2.0", id: 2, method: "tools/list" });
     assert.ok(list);
-    const tools = (list.result as { tools: Array<{ name: string }> }).tools;
+    const tools = (
+      list.result as { tools: Array<{ name: string; annotations?: { readOnlyHint?: boolean } }> }
+    ).tools;
     assert.deepEqual(
       tools.map((t) => t.name),
       ["audit_prompt_cache", "diagnose_cache_misses"],
     );
+    assert.ok(tools.every((t) => t.annotations?.readOnlyHint === true));
 
     // Notification without id produces null
     assert.equal(handleMcpRequest({ jsonrpc: "2.0", method: "notifications/initialized" }), null);

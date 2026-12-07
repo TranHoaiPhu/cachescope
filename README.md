@@ -17,7 +17,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License" /></a>
 </p>
 
-Zero runtime dependencies. Works offline directly on local JSONL transcripts as a standalone CLI (`npx cachescope`), a [Pi package](https://pi.dev/packages) (`pi install npm:cachescope`), a **Claude Code plugin**, an **Agent Skill**, and a stdio **MCP server** for Cursor, Windsurf, VS Code, and Claude Code.
+Zero runtime dependencies. Works offline directly on local JSONL transcripts as a standalone CLI (`npx cachescope`), a [Pi package](https://pi.dev/packages) (`pi install npm:cachescope`), a **Claude Code plugin**, an **OpenAI Codex CLI plugin**, a **Cursor plugin**, a **Gemini CLI extension**, an **Agent Skill**, and a stdio **MCP server** for Cursor, Windsurf, VS Code, OpenCode, Cline, and Claude Code.
 
 ## Why cachescope?
 
@@ -126,9 +126,30 @@ Bundled resources auto-discovered by Pi:
 /plugin install cachescope@cachescope
 ```
 
-Installs the `cachescope` skill and registers the `cachescope` MCP server automatically via `.mcp.json`.
+Installs the `cachescope` skill, `/cachescope:cache-audit` and `/cachescope:cache-fix` commands, and registers the `cachescope` MCP server automatically via `.mcp.json`.
 
-### 4. MCP Server (Claude Code, Cursor, Windsurf, VS Code, Codex, Cline)
+### 4. OpenAI Codex CLI Plugin
+
+```bash
+codex plugin marketplace add TranHoaiPhu/cachescope
+codex plugin add cachescope@cachescope
+```
+
+Or register the MCP server directly:
+
+```bash
+codex mcp add cachescope -- npx -y cachescope --mcp
+```
+
+### 5. Gemini CLI Extension
+
+```bash
+gemini extensions install https://github.com/TranHoaiPhu/cachescope
+```
+
+Loads `GEMINI.md` context rules and auto-registers the `cachescope` stdio MCP server from `gemini-extension.json`.
+
+### 6. Cursor Plugin & MCP Server (Cursor, Windsurf, VS Code, OpenCode, Cline)
 
 Run directly over stdio with zero dependencies:
 
@@ -149,11 +170,11 @@ Add to your MCP client config (`mcp.json` / `.mcp.json` / `claude_desktop_config
 }
 ```
 
-Exposed MCP tools:
+Exposed MCP tools (read-only, local-only):
 - `audit_prompt_cache` — full cache audit, root-cause breakdown, 5m vs 1h TTL ROI, and concrete recommendations.
 - `diagnose_cache_misses` — worst individual cache misses with idle durations and remediation advice.
 
-### 5. Agent Skill (`skills.sh` / Codex / Cursor / Claude Code)
+### 7. Agent Skill (`skills.sh` / Codex / Cursor / Claude Code / OpenCode / Copilot)
 
 ```bash
 npx skills add TranHoaiPhu/cachescope

@@ -22,14 +22,28 @@ interface McpToolCallArgs {
   paths?: string[];
 }
 
-const PROTOCOL_VERSION = "2024-11-05";
+const SUPPORTED_PROTOCOL_VERSIONS = [
+  "2025-11-25",
+  "2025-06-18",
+  "2025-03-26",
+  "2024-11-05",
+] as const;
+const DEFAULT_PROTOCOL_VERSION = "2025-06-18";
 const SERVER_INFO = { name: "cachescope", version: "0.2.0" };
+
+const READ_ONLY_ANNOTATIONS = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: false,
+} as const;
 
 const TOOLS = [
   {
     name: "audit_prompt_cache",
     description:
       "Audit local Claude Code, Pi, and Codex CLI session transcripts for prompt cache hit rate, dollar waste by root cause (ttl_expired, prefix_mutation, uncached_tail, model_switch), and 5m vs 1h TTL break-even ROI.",
+    annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       type: "object",
       properties: {
@@ -67,6 +81,7 @@ const TOOLS = [
     name: "diagnose_cache_misses",
     description:
       "Return the largest individual prompt cache misses across Claude Code, Pi, and Codex sessions along with concrete remediation recommendations.",
+    annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       type: "object",
       properties: {
@@ -150,11 +165,15 @@ export function handleMcpRequest(request: JsonRpcRequest): Record<string, unknow
   if (id === undefined) return null;
 
   if (method === "initialize") {
+    const requested = typeof params?.protocolVersion === "string" ? params.protocolVersion : "";
+    const negotiated = (SUPPORTED_PROTOCOL_VERSIONS as readonly string[]).includes(requested)
+      ? requested
+      : DEFAULT_PROTOCOL_VERSION;
     return {
       jsonrpc: "2.0",
       id,
       result: {
-        protocolVersion: PROTOCOL_VERSION,
+        protocolVersion: negotiated,
         capabilities: { tools: {} },
         serverInfo: SERVER_INFO,
       },

@@ -10,17 +10,13 @@
   "plugins": [
     {
       "name": "cachescope",
+      "source": "./",
       "description": "Prompt cache forensics, root-cause waste attribution, and 5m vs 1h TTL break-even simulator",
+      "version": "0.2.0",
       "author": {
         "name": "TranHoaiPhu"
       },
-      "category": "productivity",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/TranHoaiPhu/cachescope.git",
-        "path": ".",
-        "ref": "main"
-      }
+      "category": "productivity"
     }
   ]
 }

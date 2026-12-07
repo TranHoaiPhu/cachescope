@@ -1,6 +1,6 @@
 ---
 name: cachescope
-description: Audit local Claude Code, Pi, and Codex CLI prompt cache waste, pinpoint why cache misses happened (TTL expiry, prefix mutation, uncached tail, model switch), and compute 5m vs 1h TTL break-even savings.
+description: Use when auditing local Claude Code, Pi, or Codex CLI prompt cache waste, diagnosing why cache misses occurred (TTL expiry, prefix mutation, uncached tail, model switch), or computing 5m vs 1h TTL break-even savings.
 ---
 
 # Prompt Cache Audit with cachescope

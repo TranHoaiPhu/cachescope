@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { analyzeSessions, DEFAULT_NOISE_FLOOR_TOKENS, LONG_TTL_MS, SHORT_TTL_MS } from "./analyzer.ts";
 import { formatReport } from "./format.ts";
 import { startMcpServer } from "./mcp-server.ts";
@@ -216,14 +218,26 @@ export function runCli(
   return 0;
 }
 
-// Run only when invoked directly as the CLI binary.
-const invokedAsCli =
-  typeof process !== "undefined" &&
-  process.argv[1] &&
-  (process.argv[1].endsWith("cli.js") ||
-    process.argv[1].endsWith("cli.ts") ||
-    process.argv[1].endsWith("cachescope"));
+// Run only when invoked directly as the CLI binary (handles symlinks, npx, and Windows paths).
+function isDirectCliInvocation(): boolean {
+  if (typeof process === "undefined" || !process.argv[1]) return false;
+  try {
+    const entryPath = realpathSync(process.argv[1]);
+    const selfPath = realpathSync(fileURLToPath(import.meta.url));
+    if (entryPath.toLowerCase() === selfPath.toLowerCase()) return true;
+  } catch {
+    // Fall back to path suffix matching when argv[1] is virtual or unresolvable.
+  }
+  const lower = process.argv[1].toLowerCase();
+  return (
+    lower.endsWith("cli.js") ||
+    lower.endsWith("cli.ts") ||
+    lower.endsWith("cachescope") ||
+    lower.endsWith("cachescope.js") ||
+    lower.endsWith("cachescope.cmd")
+  );
+}
 
-if (invokedAsCli) {
+if (isDirectCliInvocation()) {
   process.exitCode = runCli(process.argv.slice(2));
 }
