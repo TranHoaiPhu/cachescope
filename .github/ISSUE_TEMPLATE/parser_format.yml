@@ -1,0 +1,30 @@
+name: Parser Format / Log Quirk
+description: Submit a sanitized JSONL snippet from a proxy, Bedrock, Vertex, or new CLI format
+title: "[parser]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: source
+    attributes:
+      label: Source / Provider
+      options:
+        - Claude Code (Anthropic / Bedrock / Vertex / Proxy)
+        - Pi
+        - OpenAI Codex CLI
+        - Other harness
+    validations:
+      required: true
+  - type: textarea
+    id: snippet
+    attributes:
+      label: Sanitized JSONL lines (2-5 lines)
+      description: Strip prompts, file paths, project names, and secrets before pasting.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What cachescope reported vs what you expected
+    validations:
+      required: true

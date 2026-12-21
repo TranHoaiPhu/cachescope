@@ -103,6 +103,16 @@ describe("multi-harness plugin manifests", () => {
 
     assert.ok(existsSync(join(REPO_ROOT, "assets", "demo.svg")), "Missing assets/demo.svg");
     assert.ok(existsSync(join(REPO_ROOT, "action.yml")), "Missing action.yml");
+    assert.ok(existsSync(join(REPO_ROOT, "Dockerfile")), "Missing Dockerfile");
+    assert.ok(existsSync(join(REPO_ROOT, "flake.nix")), "Missing flake.nix");
+    assert.ok(
+      existsSync(join(REPO_ROOT, ".github", "workflows", "publish-ghcr.yml")),
+      "Missing .github/workflows/publish-ghcr.yml",
+    );
+    assert.ok(
+      existsSync(join(REPO_ROOT, ".github", "workflows", "release-binaries.yml")),
+      "Missing .github/workflows/release-binaries.yml",
+    );
 
     const opencodePath = join(REPO_ROOT, ".opencode", "plugins", "cachescope.js");
     assert.ok(existsSync(opencodePath));

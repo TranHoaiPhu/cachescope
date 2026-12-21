@@ -1,0 +1,74 @@
+name: Release Binaries
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact: cachescope-linux-x86_64.tar.gz
+            bin: rust/target/release/cachescope
+          - os: macos-latest
+            artifact: cachescope-macos-aarch64.tar.gz
+            bin: rust/target/release/cachescope
+          - os: windows-latest
+            artifact: cachescope-windows-x86_64.zip
+            bin: rust/target/release/cachescope.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+
+      - name: Build release binary
+        run: cargo build --release --locked --manifest-path rust/Cargo.toml
+
+      - name: Smoke test binary (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          ./rust/target/release/cachescope --version
+          tar -czf "${{ matrix.artifact }}" -C rust/target/release cachescope
+
+      - name: Smoke test binary (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          .\rust\target\release\cachescope.exe --version
+          Compress-Archive -Path "rust\target\release\cachescope.exe" -DestinationPath "${{ matrix.artifact }}" -Force
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.artifact }}
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          path: dist-binaries
+          merge-multiple: true
+
+      - name: Generate checksums and upload to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="$(grep -m1 '^version' rust/Cargo.toml | sed -E 's/.*"([^"]+)".*/\1/')"
+          cd dist-binaries
+          sha256sum cachescope-* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          gh release upload "v${VERSION}" cachescope-* SHA256SUMS.txt --clobber

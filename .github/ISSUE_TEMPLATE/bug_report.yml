@@ -1,0 +1,31 @@
+name: Bug Report
+description: Report incorrect counts, crashes, or CLI/MCP errors
+title: "[bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened
+      description: Command run, expected behavior, and actual output.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "OS, Node/Python/Rust version, cachescope version (e.g. Windows, Node 24, 0.2.0)"
+    validations:
+      required: true
+  - type: dropdown
+    id: harness
+    attributes:
+      label: Harness / Install method
+      options:
+        - Claude Code
+        - Pi
+        - Codex CLI
+        - MCP Server
+        - Standalone CLI (npm / brew / scoop / docker / pypi / cargo)
+    validations:
+      required: true

@@ -127,6 +127,16 @@ cargo install cachescope
 
 # JSR (Deno / Node / Bun)
 npx jsr add @tranhoaiphu/cachescope
+
+# Scoop (Windows)
+scoop bucket add tranhoaiphu https://github.com/TranHoaiPhu/scoop-bucket
+scoop install cachescope
+
+# Docker (GHCR)
+docker run --rm -v ~/.claude:/root/.claude:ro ghcr.io/tranhoaiphu/cachescope --since 7d
+
+# Nix
+nix run github:TranHoaiPhu/cachescope
 ```
 
 Filter by harness, time range, project, or enforce a CI waste gate:
