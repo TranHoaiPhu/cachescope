@@ -27,7 +27,7 @@ jobs:
         run: |
           VERSION="$(grep -m1 '^version' rust/Cargo.toml | sed -E 's/.*"([^"]+)".*/\1/')"
           IMAGE="ghcr.io/tranhoaiphu/cachescope"
-          docker build -t "${IMAGE}:${VERSION}" -t "${IMAGE}:latest" .
+          docker build --provenance=false -t "${IMAGE}:${VERSION}" -t "${IMAGE}:latest" .
           docker run --rm "${IMAGE}:${VERSION}" --version
           docker push "${IMAGE}:${VERSION}"
           docker push "${IMAGE}:latest"
