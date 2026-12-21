@@ -26,6 +26,10 @@
 
 Zero runtime dependencies. Works offline directly on local JSONL transcripts as a standalone CLI (`npx cachescope`), a [Pi package](https://pi.dev/packages) (`pi install npm:cachescope`), a **Claude Code plugin**, an **OpenAI Codex CLI plugin**, a **Cursor plugin**, a **Gemini CLI extension**, an **Agent Skill**, and a stdio **MCP server** for Cursor, Windsurf, VS Code, OpenCode, Cline, and Claude Code.
 
+<p align="center">
+  <img src="assets/demo.svg" alt="cachescope terminal prompt cache audit output" width="760" />
+</p>
+
 ## Why cachescope?
 
 Token counters like `ccusage` show *how much* you spent; `cachescope` shows *why* your prompt cache broke and what exact change saves money:
@@ -103,6 +107,12 @@ Notice the simulator's contrast above: on Claude Code sessions with longer revie
 
 ```bash
 npx cachescope
+```
+
+Or install via Homebrew (macOS / Linux):
+
+```bash
+brew install TranHoaiPhu/tap/cachescope
 ```
 
 Filter by harness, time range, project, or enforce a CI waste gate:
@@ -187,6 +197,17 @@ You can also browse tool schemas, check quality scores, or inspect the server on
 
 ```bash
 npx skills add TranHoaiPhu/cachescope
+```
+
+### 8. GitHub Action (CI Waste Gate)
+
+Enforce a prompt cache waste budget against archived or fixture session logs in CI:
+
+```yaml
+- uses: TranHoaiPhu/cachescope@main
+  with:
+    paths: ./logs/sessions
+    max-waste: "2.00"
 ```
 
 ## Supported Session Logs

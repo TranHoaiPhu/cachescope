@@ -89,6 +89,9 @@ describe("multi-harness plugin manifests", () => {
       assert.match(text, /^---\r?\ndescription:\s*.+/m, `${cmd}: missing description frontmatter`);
     }
 
+    assert.ok(existsSync(join(REPO_ROOT, "assets", "demo.svg")), "Missing assets/demo.svg");
+    assert.ok(existsSync(join(REPO_ROOT, "action.yml")), "Missing action.yml");
+
     const opencodePath = join(REPO_ROOT, ".opencode", "plugins", "cachescope.js");
     assert.ok(existsSync(opencodePath));
     const mod = (await import(new URL(`file://${opencodePath.replace(/\\/g, "/")}`).href)) as {

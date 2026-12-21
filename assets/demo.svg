@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" role="img" aria-labelledby="title desc">
+  <title id="title">cachescope terminal output</title>
+  <desc id="desc">Prompt cache audit report showing 92.9% hit rate, $141.76 waste by cause, 5m vs 1h TTL simulation saving $51.96, and top projects.</desc>
+  <defs>
+    <style>
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        font-size: 13px;
+        white-space: pre;
+      }
+      .titlebar {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+        font-size: 12px;
+        fill: #8b949e;
+      }
+      .fg { fill: #e6edf3; }
+      .dim { fill: #8b949e; }
+      .bold { font-weight: 700; fill: #f0f6fc; }
+      .green { fill: #3fb950; font-weight: 600; }
+      .red { fill: #f85149; font-weight: 600; }
+      .yellow { fill: #d29922; }
+      .blue { fill: #58a6ff; }
+    </style>
+  </defs>
+
+  <!-- Window frame -->
+  <rect x="0" y="0" width="760" height="470" rx="10" ry="10" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <!-- Title bar -->
+  <path d="M0 10 Q0 0 10 0 H750 Q760 0 760 10 V36 H0 Z" fill="#161b22"/>
+  <line x1="0" y1="36" x2="760" y2="36" stroke="#30363d" stroke-width="1"/>
+  <circle cx="20" cy="18" r="6" fill="#ff5f56"/>
+  <circle cx="40" cy="18" r="6" fill="#ffbd2e"/>
+  <circle cx="60" cy="18" r="6" fill="#27c93f"/>
+  <text x="380" y="22" text-anchor="middle" class="titlebar">npx cachescope --since 7d</text>
+
+  <!-- Command prompt -->
+  <text x="24" y="64" class="mono"><tspan class="green">$</tspan><tspan class="fg"> npx cachescope --since 7d --top 3</tspan></text>
+
+  <!-- Header -->
+  <text x="24" y="92" class="mono bold">cachescope — Prompt Cache Audit</text>
+  <text x="24" y="110" class="mono dim">Sessions: 42 (scanned 50 files) | Turns: 4327</text>
+
+  <!-- Summary -->
+  <text x="24" y="140" class="mono fg">Cache hit rate: <tspan class="bold">92.9%</tspan>  (892.38M read / 960.94M prompt)</text>
+  <text x="24" y="159" class="mono fg">Saved by cache: <tspan class="green">$3449.92</tspan>  |  Cache waste: <tspan class="red">$141.76</tspan> (379 misses, 46.59M tokens re-billed)</text>
+
+  <!-- Waste by Cause -->
+  <text x="24" y="191" class="mono bold">Waste by Cause</text>
+  <text x="24" y="211" class="mono fg">  TTL expired (&gt;5m idle)           15 misses     3.14M tok    6.7%     $19.14</text>
+  <text x="24" y="229" class="mono fg">  Prefix mutation (within TTL)     89 misses     4.42M tok    9.5%     $15.21</text>
+  <text x="24" y="247" class="mono fg">  Uncached tail (no breakpoint)   272 misses    38.63M tok   82.9%    <tspan class="yellow">$104.70</tspan></text>
+  <text x="24" y="265" class="mono fg">  Model switch                      3 misses    398.8k tok    0.9%      $2.71</text>
+
+  <!-- TTL Simulation -->
+  <text x="24" y="297" class="mono bold">5m vs 1h TTL Simulation (Claude models)</text>
+  <text x="24" y="317" class="mono fg">  Simulated 5m TTL prompt spend : $559.60</text>
+  <text x="24" y="335" class="mono fg">  Simulated 1h TTL prompt spend : $507.63</text>
+  <text x="24" y="353" class="mono fg">  Misses in 5m..1h idle window  : 63 (17.98M tokens)</text>
+  <text x="24" y="371" class="mono fg">  Recommendation                : <tspan class="green">Switch to 1h TTL saves ~$51.96 on this workload</tspan></text>
+
+  <!-- Top Projects -->
+  <text x="24" y="403" class="mono bold">Top Projects by Waste</text>
+  <text x="24" y="421" class="mono dim">  Project                       Sess    Hit%  Misses    Wasted     Saved</text>
+  <text x="24" y="439" class="mono fg">  <tspan class="blue">api-gateway</tspan>                      2   85.5%     367   $126.88  $1485.73</text>
+  <text x="24" y="457" class="mono fg">  <tspan class="blue">web-dashboard</tspan>                    2   99.0%       3     $7.56  $1320.17</text>
+</svg>

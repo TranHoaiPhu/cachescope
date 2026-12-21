@@ -1,0 +1,81 @@
+name: "cachescope Prompt Cache Audit"
+description: "Audit Claude Code, Pi, and Codex CLI prompt cache waste and enforce CI waste budgets offline."
+author: "TranHoaiPhu"
+
+branding:
+  icon: "activity"
+  color: "blue"
+
+inputs:
+  source:
+    description: "Session source to scan: all, claude-code, pi, or codex"
+    required: false
+    default: "all"
+  since:
+    description: "Only scan files modified since duration or ISO date (e.g. 24h, 7d, 30d)"
+    required: false
+    default: "7d"
+  project:
+    description: "Filter sessions by project name substring"
+    required: false
+    default: ""
+  paths:
+    description: "Optional explicit session file or directory path"
+    required: false
+    default: ""
+  ttl:
+    description: "Default assumed cache TTL: 5m or 1h"
+    required: false
+    default: "5m"
+  top:
+    description: "Number of top projects and misses to display"
+    required: false
+    default: "5"
+  max-waste:
+    description: "Fail the step (exit code 2) if total cache waste exceeds this USD amount"
+    required: false
+    default: ""
+  json-output:
+    description: "Optional file path to write the full JSON report"
+    required: false
+    default: ""
+  node-version:
+    description: "Node.js version to install"
+    required: false
+    default: "24"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Run cachescope
+      shell: bash
+      env:
+        INPUT_SOURCE: ${{ inputs.source }}
+        INPUT_SINCE: ${{ inputs.since }}
+        INPUT_PROJECT: ${{ inputs.project }}
+        INPUT_PATHS: ${{ inputs.paths }}
+        INPUT_TTL: ${{ inputs.ttl }}
+        INPUT_TOP: ${{ inputs.top }}
+        INPUT_MAX_WASTE: ${{ inputs.max-waste }}
+        INPUT_JSON_OUTPUT: ${{ inputs.json-output }}
+      run: |
+        args=(--no-color --source "$INPUT_SOURCE" --since "$INPUT_SINCE" --ttl "$INPUT_TTL" --top "$INPUT_TOP")
+        if [ -n "$INPUT_PROJECT" ]; then
+          args+=(--project "$INPUT_PROJECT")
+        fi
+        if [ -n "$INPUT_MAX_WASTE" ]; then
+          args+=(--max-waste "$INPUT_MAX_WASTE")
+        fi
+        if [ -n "$INPUT_PATHS" ]; then
+          args+=("$INPUT_PATHS")
+        fi
+        if [ -n "$INPUT_JSON_OUTPUT" ]; then
+          npx -y cachescope@0.2.0 --json "${args[@]}" > "$INPUT_JSON_OUTPUT"
+        else
+          npx -y cachescope@0.2.0 "${args[@]}"
+        fi
