@@ -4,3 +4,12 @@ dist/
 *.log
 .DS_Store
 Thumbs.db
+
+python/dist/
+python/.venv/
+python/build/
+python/**/*.egg-info/
+**/__pycache__/
+rust/target/
+*.tgz
+*.zip

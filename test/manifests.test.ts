@@ -65,6 +65,18 @@ describe("multi-harness plugin manifests", () => {
     const packages = serverJson.packages as Array<{ identifier: string; version: string }>;
     assert.equal(packages[0]?.identifier, name);
     assert.equal(packages[0]?.version, version);
+
+    const jsrJson = readJson("jsr.json");
+    assert.equal(jsrJson.name, "@tranhoaiphu/cachescope", "jsr.json name mismatch");
+    assert.equal(jsrJson.version, version, "jsr.json version mismatch");
+
+    const pyproject = readFileSync(join(REPO_ROOT, "python", "pyproject.toml"), "utf8");
+    const pyVersion = pyproject.match(/^version\s*=\s*"([^"]+)"/m)?.[1];
+    assert.equal(pyVersion, version, "python/pyproject.toml version mismatch");
+
+    const cargoToml = readFileSync(join(REPO_ROOT, "rust", "Cargo.toml"), "utf8");
+    const cargoVersion = cargoToml.match(/^version\s*=\s*"([^"]+)"/m)?.[1];
+    assert.equal(cargoVersion, version, "rust/Cargo.toml version mismatch");
   });
 
   it("exposes valid MCP stdio configs, skills, rules, commands, and OpenCode plugin", async () => {

@@ -115,6 +115,20 @@ Or install via Homebrew (macOS / Linux):
 brew install TranHoaiPhu/tap/cachescope
 ```
 
+Also available for Python, Rust, and JSR runtimes:
+
+```bash
+# Python (PyPI: cachescope-cli)
+uvx --from cachescope-cli cachescope
+pipx install cachescope-cli
+
+# Rust (crates.io: cachescope)
+cargo install cachescope
+
+# JSR (Deno / Node / Bun)
+npx jsr add @tranhoaiphu/cachescope
+```
+
 Filter by harness, time range, project, or enforce a CI waste gate:
 
 ```bash

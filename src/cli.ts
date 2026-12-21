@@ -54,7 +54,7 @@ Examples:
   npx cachescope --mcp
 `;
 
-export function parseSince(value: string, nowMs = Date.now()): number {
+export function parseSince(value: string, nowMs: number = Date.now()): number {
   const rel = value.trim().match(/^(\d+)([mhdw])$/i);
   if (rel) {
     const amount = Number.parseInt(rel[1]!, 10);
@@ -76,7 +76,7 @@ export function parseSince(value: string, nowMs = Date.now()): number {
   return parsed;
 }
 
-export function parseCliArgs(argv: readonly string[], nowMs = Date.now()): CliArgs {
+export function parseCliArgs(argv: readonly string[], nowMs: number = Date.now()): CliArgs {
   const args: CliArgs = {
     source: "all",
     paths: [],

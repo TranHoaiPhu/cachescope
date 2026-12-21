@@ -1,0 +1,49 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cachescope-cli"
+version = "0.2.0"
+description = "Offline prompt cache analyzer, root-cause waste debugger, and 5m vs 1h TTL ROI simulator for Claude Code, Pi, and Codex CLI"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [
+  { name = "TranHoaiPhu", email = "piotran06@gmail.com" },
+]
+keywords = [
+  "claude-code",
+  "codex",
+  "prompt-caching",
+  "prompt-cache",
+  "mcp",
+  "mcp-server",
+  "llm-cost",
+  "token-savings",
+  "cli",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/TranHoaiPhu/cachescope"
+Repository = "https://github.com/TranHoaiPhu/cachescope"
+Issues = "https://github.com/TranHoaiPhu/cachescope/issues"
+
+[project.scripts]
+cachescope = "cachescope_cli.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cachescope_cli"]

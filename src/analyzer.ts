@@ -14,9 +14,9 @@ import type {
   TurnUsage,
 } from "./types.ts";
 
-export const DEFAULT_NOISE_FLOOR_TOKENS = 1024;
-export const SHORT_TTL_MS = 5 * 60 * 1000;
-export const LONG_TTL_MS = 60 * 60 * 1000;
+export const DEFAULT_NOISE_FLOOR_TOKENS: number = 1024;
+export const SHORT_TTL_MS: number = 5 * 60 * 1000;
+export const LONG_TTL_MS: number = 60 * 60 * 1000;
 
 interface StreamState {
   promptTokens: number;
