@@ -24,6 +24,8 @@
 
 </div>
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-tranhoaiphu-cachescope-da14edea/badge.svg)](https://www.tensorblock.co/mcp/servers/github-tranhoaiphu-cachescope-da14edea)
+
 Zero runtime dependencies. Works offline directly on local JSONL transcripts as a standalone CLI (`npx cachescope`), a [Pi package](https://pi.dev/packages) (`pi install npm:cachescope`), a **Claude Code plugin**, an **OpenAI Codex CLI plugin**, a **Cursor plugin**, a **Gemini CLI extension**, an **Agent Skill**, and a stdio **MCP server** for Cursor, Windsurf, VS Code, OpenCode, Cline, and Claude Code.
 
 <p align="center">
